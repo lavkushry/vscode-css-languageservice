@@ -133,6 +133,12 @@ suite('CSS - Parser', () => {
 		assertNode('@keyframes name { exit 50% { top: 0px; left: 1px; right: 2px }}', parser, parser._parseKeyframe.bind(parser));
 		assertError('@keyframes name { from { top: 0px; left: 1px, right: 2px }}', parser, parser._parseKeyframe.bind(parser), ParseError.SemiColonExpected);
 		assertError('@keyframes )', parser, parser._parseKeyframe.bind(parser), ParseError.IdentifierExpected);
+		assertNode('@keyframes :local(name) { from { top: 0px; } }', parser, parser._parseKeyframe.bind(parser)); // CSS Modules
+		assertNode('@keyframes :global(name) { from { top: 0px; } }', parser, parser._parseKeyframe.bind(parser)); // CSS Modules
+		assertError('@keyframes :hover(name) {}', parser, parser._parseKeyframe.bind(parser), ParseError.IdentifierExpected);
+		assertError('@keyframes :local name {}', parser, parser._parseKeyframe.bind(parser), ParseError.IdentifierExpected);
+		assertError('@keyframes : local(name) {}', parser, parser._parseKeyframe.bind(parser), ParseError.IdentifierExpected);
+		assertError('@keyframes :local(name {}', parser, parser._parseKeyframe.bind(parser), ParseError.IdentifierExpected);
 		assertError('@keyframes name { { top: 0px; } }', parser, parser._parseKeyframe.bind(parser), ParseError.RightCurlyExpected);
 		assertError('@keyframes name { from, #123', parser, parser._parseKeyframe.bind(parser), ParseError.PercentageExpected);
 		assertError('@keyframes name { 10% from { top: 0px; } }', parser, parser._parseKeyframe.bind(parser), ParseError.LeftCurlyExpected);

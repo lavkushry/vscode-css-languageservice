@@ -347,7 +347,7 @@ export class LESSParser extends cssParser.Parser {
 	}
 
 	public _parseKeyframeIdent(): nodes.Node | null {
-		return this._parseIdent([nodes.ReferenceType.Keyframe]) || this._parseVariable();
+		return super._parseKeyframeIdent() || this._parseVariable();
 	}
 
 	public _parseKeyframeSelector(): nodes.Node | null {

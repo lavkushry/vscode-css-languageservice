@@ -819,7 +819,24 @@ export class Parser {
 	}
 
 	public _parseKeyframeIdent(): nodes.Node | null {
-		return this._parseIdent([nodes.ReferenceType.Keyframe]);
+		return this._parseIdent([nodes.ReferenceType.Keyframe]) || this._parseScopedKeyframeIdent();
+	}
+
+	public _parseScopedKeyframeIdent(): nodes.Node | null {
+		// CSS Modules scope a keyframes name with `:local(name)` or `:global(name)`
+		if (!this.peek(TokenType.Colon)) {
+			return null;
+		}
+		const pos = this.mark();
+		this.consumeToken(); // :
+		if (!this.hasWhitespace() && (this.acceptIdent('local') || this.acceptIdent('global')) && !this.hasWhitespace() && this.accept(TokenType.ParenthesisL)) {
+			const ident = this._parseIdent([nodes.ReferenceType.Keyframe]);
+			if (ident && this.accept(TokenType.ParenthesisR)) {
+				return ident;
+			}
+		}
+		this.restoreAtMark(pos);
+		return null;
 	}
 
 	public _parseKeyframeSelector(): nodes.Node | null {

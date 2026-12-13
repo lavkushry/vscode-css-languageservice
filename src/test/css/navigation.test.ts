@@ -75,6 +75,7 @@ suite('CSS - Navigation', () => {
 		test('symbols in scopes', function () {
 			const ls = getCSSLS();
 			assertSymbolsInScope(ls, '@keyframes animation {};', 0, { name: 'animation', type: nodes.ReferenceType.Keyframe });
+			assertSymbolsInScope(ls, '@keyframes :global(animation) {};', 0, { name: 'animation', type: nodes.ReferenceType.Keyframe });
 			assertSymbolsInScope(ls, ' .class1 {} .class2 {}', 0, { name: '.class1', type: nodes.ReferenceType.Rule }, { name: '.class2', type: nodes.ReferenceType.Rule });
 		});
 
@@ -154,6 +155,7 @@ suite('CSS - Navigation', () => {
 			const ls = getCSSLS();
 			assertHighlights(ls, '@keyframes id {}; #main { animation: id 4s linear 0s infinite alternate; }', 'id', 2, 1);
 			assertHighlights(ls, '@keyframes id {}; #main { animation-name: id; foo: id;}', 'id', 2, 1);
+			assertHighlights(ls, '@keyframes :local(id) {}; #main { animation: id 4s linear; }', 'id', 2, 1);
 		});
 
 		test('mark occurrences for variable defined in root and used in a rule', function () {
